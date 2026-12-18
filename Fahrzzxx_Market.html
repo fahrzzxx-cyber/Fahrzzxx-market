@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fahrzzxx_Market</title>
+<meta name="claude:search" content="Halaman toko online sederhana berbahasa Indonesia. Pengunjung melihat daftar produk, menambahkan ke keranjang, lalu memesan lewat WhatsApp. Tampilan bersih dengan kartu produk, mendukung mode terang dan gelap.">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--accent:#0f8a5f;--accent-text:#fff;--line:#e4e2db;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--muted:#a3a198;--accent:#2bbf8a;--accent-text:#0b1d16;--line:#33322e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--muted:#a3a198;--accent:#2bbf8a;--accent-text:#0b1d16;--line:#33322e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+header{padding:28px 18px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.6rem}
+header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:900px;margin:auto;padding:12px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:110px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--line)}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-weight:600;font-size:.95rem}
+.price{color:var(--muted);font-size:.9rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;background:var(--accent);color:var(--accent-text);padding:9px 12px;font-weight:600}
+.card button{margin-top:auto}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+#panel.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:600px;margin:auto;border-radius:18px 18px 0 0;padding:18px;max-height:80%;overflow-y:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty button{padding:2px 10px;background:var(--line);color:var(--text)}
+.qty span{display:inline-block;min-width:22px;text-align:center}
+.wa{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:10px;background:var(--accent);color:var(--accent-text);font-weight:700;text-decoration:none}
+.ghost{background:var(--line);color:var(--text)}
+</style>
+</head>
+<body>
+<header><h1 id="shop"></h1><p>Menyediakan semua kebutuhan Roblox, pembuatan web / aplikasi, nokos, dan lain-lain.</p></header>
+<main id="list"></main>
+<div id="bar"><div><div style="font-size:.8rem;color:var(--muted)"><span id="cnt">0</span> item</div><strong id="tot">Rp0</strong></div><button id="open">Lihat keranjang</button></div>
+<div id="panel"><div class="sheet"><h2 style="margin:0 0 6px">Keranjang</h2><div id="items"></div><a class="wa" id="wa" href="#" target="_blank" rel="noopener">Pesan via WhatsApp</a><button class="ghost" id="close" style="width:100%;margin-top:8px">Tutup</button></div></div>
+<script>
+// Ganti bagian ini sesuai tokomu
+var NAMA_TOKO="Fahrzzxx_Market";
+var NOMOR_WA="6281234567890"; // format 62..., tanpa + atau 0 di depan
+var PRODUK=[
+{n:"Robux 100",p:15000,e:"🎮"},
+{n:"Gamepass Roblox",p:50000,e:"🎟️"},
+{n:"Jasa Buat Website",p:150000,e:"🌐"},
+{n:"Jasa Buat Aplikasi",p:300000,e:"📱"},
+{n:"Nokos (Nomor Virtual)",p:5000,e:"📞"},
+{n:"Layanan Lainnya",p:10000,e:"✨"}
+];
+var cart={};
+function rp(x){return "Rp"+x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+document.getElementById("shop").textContent=NAMA_TOKO;
+document.title=NAMA_TOKO;
+var list=document.getElementById("list");
+PRODUK.forEach(function(d,i){
+ var c=document.createElement("div");c.className="card";
+ c.innerHTML='<div class="pic">'+d.e+'</div><div class="info"><div class="name">'+d.n+'</div><div class="price">'+rp(d.p)+'</div><button data-i="'+i+'">Tambah</button></div>';
+ list.appendChild(c);
+});
+list.addEventListener("click",function(e){var i=e.target.getAttribute("data-i");if(i!==null){cart[i]=(cart[i]||0)+1;render()}});
+function render(){
+ var t=0,n=0,h="",msg="Halo, saya mau pesan:%0A";
+ Object.keys(cart).forEach(function(i){
+  var q=cart[i];if(!q)return;var d=PRODUK[i];t+=d.p*q;n+=q;
+  h+='<div class="row"><div>'+d.n+'<br><small>'+rp(d.p)+'</small></div><div class="qty"><button data-m="'+i+'">-</button><span>'+q+'</span><button data-a="'+i+'">+</button></div></div>';
+  msg+="- "+encodeURIComponent(d.n+" x"+q)+"%0A";
+ });
+ msg+="Total: "+encodeURIComponent(rp(t));
+ document.getElementById("items").innerHTML=h||'<p style="color:var(--muted)">Keranjang masih kosong.</p>';
+ document.getElementById("cnt").textContent=n;
+ document.getElementById("tot").textContent=rp(t);
+ var wa=document.getElementById("wa");
+ wa.href=n?"https://wa.me/"+NOMOR_WA+"?text="+msg:"#";
+ wa.style.opacity=n?1:.5;
+}
+document.getElementById("items").addEventListener("click",function(e){
+ var a=e.target.getAttribute("data-a"),m=e.target.getAttribute("data-m");
+ if(a!==null)cart[a]++;
+ if(m!==null){cart[m]--;if(cart[m]<1)delete cart[m]}
+ render();
+});
+var panel=document.getElementById("panel");
+document.getElementById("open").onclick=function(){panel.classList.add("open")};
+document.getElementById("close").onclick=function(){panel.classList.remove("open")};
+render();
+</script>
+</body>
+</html>
